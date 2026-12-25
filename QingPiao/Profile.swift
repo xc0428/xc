@@ -83,7 +83,7 @@ struct BudgetForm: View {
         if let budget {
             if n == 0 { context.delete(budget) } else { budget.cents = n }
         } else if n > 0 { context.insert(Budget(month: month, cents: n)) }
-        do { try context.save(); dismiss() } catch { context.rollback(); error = "保存失败" }
+        do { try context.save(); dismiss() } catch let saveError { _ = saveError; context.rollback(); error = "保存失败" }
     }
 }
 

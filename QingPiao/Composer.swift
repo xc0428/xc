@@ -115,6 +115,6 @@ struct Composer: View {
             calc = Calculator()
             saved(date)
             dismiss()
-        } catch { context.rollback(); error = "保存失败，请重试" }
+        } catch let saveError { _ = saveError; context.rollback(); error = "保存失败，请重试" }
     }
 }

@@ -86,6 +86,6 @@ private struct WalletForm: View {
         let opening = debt ? -value : value
         if let wallet { wallet.opening = opening }
         else { context.insert(Wallet(key, opening: opening)) }
-        do { try context.save(); dismiss() } catch { context.rollback(); error = "保存失败" }
+        do { try context.save(); dismiss() } catch let saveError { _ = saveError; context.rollback(); error = "保存失败" }
     }
 }
