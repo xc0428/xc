@@ -25,10 +25,15 @@ jobs:
           build/smoke
       - name: Archive unsigned iPhone app
         run: |
+          set +e
           xcodebuild archive -project QingPiao.xcodeproj -scheme QingPiao \
             -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$PWD/build/QingPiao.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > build/xcodebuild.log 2>&1
+          status=$?
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build/xcodebuild.log || tail -50 build/xcodebuild.log
+          exit $status
       - name: Package and verify
         working-directory: build
         run: |
