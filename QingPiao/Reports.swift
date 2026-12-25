@@ -35,7 +35,7 @@ struct Reports: View {
             } else {
                 ScrollView {
                     Chart(data) { item in
-                        SectorMark(angle: .value("分", item.amount), innerRadius: .ratio(0.73), angularInset: 0.8)
+                        SectorMark(angle: .value("分", Double(item.amount)), innerRadius: .ratio(0.73), angularInset: 0.8)
                             .foregroundStyle(item.color)
                             .accessibilityLabel(Text(item.id))
                             .accessibilityValue(Text(money(item.amount) + "元"))
