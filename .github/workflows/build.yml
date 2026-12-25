@@ -1,0 +1,45 @@
+name: Build QingPiao
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      - name: Test ledger in memory
+        run: |
+          mkdir -p build
+          xcrun --sdk macosx swiftc -parse-as-library -swift-version 5 -target "$(uname -m)-apple-macosx14.0" QingPiao/Ledger.swift Tests/Smoke.swift -o build/smoke
+          build/smoke
+      - name: Archive unsigned iPhone app
+        run: |
+          xcodebuild archive -project QingPiao.xcodeproj -scheme QingPiao \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/QingPiao.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - name: Package and verify
+        working-directory: build
+        run: |
+          mkdir Payload
+          ditto QingPiao.xcarchive/Products/Applications/QingPiao.app Payload/QingPiao.app
+          test -x Payload/QingPiao.app/QingPiao
+          plutil -lint Payload/QingPiao.app/Info.plist
+          zip -qry QingPiao-unsigned.ipa Payload
+          unzip -tq QingPiao-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QingPiao-unsigned
+          path: build/QingPiao-unsigned.ipa
+          if-no-files-found: error
